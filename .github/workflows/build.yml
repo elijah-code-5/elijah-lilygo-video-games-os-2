@@ -1,0 +1,18 @@
+name: Build AppImage
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y python3-tk python3-venv squashfs-tools xz-utils libfuse2
+      - name: Bundle the OS files from this repo
+        run: |
+          mkdir -p studio/os
+          for p in main.py boot.py config.py apps games lib; do [ -e "$p" ] && cp -r "$p" studio/os/ || true; done
+      - working-directory: studio
+        run: chmod +x build_appimage.sh && ./build_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: T-HMI-Studio-AppImage
+          path: studio/T-HMI-Studio-x86_64.AppImage
